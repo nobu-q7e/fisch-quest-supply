@@ -79,6 +79,50 @@ h3 {
   color: var(--muted);
 }
 
+.admin-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.admin-header h2 {
+  margin: 0;
+}
+
+.status-pill {
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(158, 178, 204, 0.16);
+  color: var(--muted);
+}
+
+.status-pill.unlocked {
+  background: rgba(46, 196, 182, 0.2);
+  color: var(--accent);
+}
+
+.admin-box {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.hint-text {
+  margin: 2px 0 0;
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+code {
+  background: rgba(255, 255, 255, 0.07);
+  padding: 1px 5px;
+  border-radius: 4px;
+}
+
 .card {
   background: var(--panel);
   border: 1px solid var(--border);

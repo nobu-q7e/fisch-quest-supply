@@ -1,8 +1,8 @@
 {
   "config": {
-    "githubOwner": "YOUR_GITHUB_USERNAME",
-    "githubRepo": "YOUR_REPO_NAME",
-    "traderName": "Fisch Trader",
+    "githubOwner": "nobu-q7e",
+    "githubRepo": "fisch-quest-supply",
+    "traderName": "nobu-q7e",
     "tradeNotes": "Always double-check trade windows in-game and never share personal info (like real names, emails, or addresses)."
   },
   "questItems": [

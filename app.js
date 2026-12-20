@@ -1,13 +1,23 @@
 const STORAGE_KEYS = {
   offers: "fisch_trade_offers_v1",
-  ghConfig: "fisch_trade_gh_config_v1"
+  ghConfig: "fisch_trade_gh_config_v1",
+  adminUnlocked: "fisch_trade_admin_unlocked_v1"
+};
+
+// Change this passcode before uploading to GitHub so only you can unlock owner controls on the site.
+const OWNER_PASSCODE = "fisch-owner";
+
+const DEFAULT_CONFIG = {
+  githubOwner: "nobu-q7e",
+  githubRepo: "fisch-quest-supply"
 };
 
 let state = {
   config: {
-    githubOwner: "",
-    githubRepo: ""
+    githubOwner: DEFAULT_CONFIG.githubOwner,
+    githubRepo: DEFAULT_CONFIG.githubRepo
   },
+  isAdmin: false,
   questItems: [],
   offers: []
 };
@@ -25,6 +35,13 @@ const els = {
   statusMessage: document.getElementById("statusMessage"),
   githubIssueBtn: document.getElementById("githubIssueBtn"),
   copyMarkdownBtn: document.getElementById("copyMarkdownBtn"),
+  adminBadge: document.getElementById("adminBadge"),
+  adminDesc: document.getElementById("adminDesc"),
+  adminLoginBox: document.getElementById("adminLoginBox"),
+  adminPassInput: document.getElementById("adminPassInput"),
+  unlockAdminBtn: document.getElementById("unlockAdminBtn"),
+  adminPanel: document.getElementById("adminPanel"),
+  lockAdminBtn: document.getElementById("lockAdminBtn"),
   ghOwnerInput: document.getElementById("ghOwnerInput"),
   ghRepoInput: document.getElementById("ghRepoInput"),
   saveGhBtn: document.getElementById("saveGhBtn"),
@@ -49,11 +66,17 @@ function loadSavedState() {
     const savedGh = localStorage.getItem(STORAGE_KEYS.ghConfig);
     if (savedGh) {
       const parsed = JSON.parse(savedGh);
-      state.config.githubOwner = parsed.githubOwner || "";
-      state.config.githubRepo = parsed.githubRepo || "";
+      if (parsed.githubOwner) state.config.githubOwner = parsed.githubOwner;
+      if (parsed.githubRepo) state.config.githubRepo = parsed.githubRepo;
     }
   } catch (err) {
     // Ignore storage errors
+  }
+
+  try {
+    state.isAdmin = sessionStorage.getItem(STORAGE_KEYS.adminUnlocked) === "true";
+  } catch (err) {
+    state.isAdmin = false;
   }
 }
 
@@ -64,11 +87,14 @@ async function init() {
     const res = await fetch("items.json");
     const data = await res.json();
     state.questItems = Array.isArray(data.questItems) ? data.questItems : [];
-    if (!state.config.githubOwner && data.config?.githubOwner && data.config.githubOwner !== "YOUR_GITHUB_USERNAME") {
-      state.config.githubOwner = data.config.githubOwner;
-    }
-    if (!state.config.githubRepo && data.config?.githubRepo && data.config.githubRepo !== "YOUR_REPO_NAME") {
-      state.config.githubRepo = data.config.githubRepo;
+    const savedGh = localStorage.getItem(STORAGE_KEYS.ghConfig);
+    if (!savedGh && data.config) {
+      if (data.config.githubOwner && data.config.githubOwner !== "YOUR_GITHUB_USERNAME") {
+        state.config.githubOwner = data.config.githubOwner;
+      }
+      if (data.config.githubRepo && data.config.githubRepo !== "YOUR_REPO_NAME") {
+        state.config.githubRepo = data.config.githubRepo;
+      }
     }
   } catch (err) {
     state.questItems = [
@@ -80,9 +106,24 @@ async function init() {
   els.ghOwnerInput.value = state.config.githubOwner;
   els.ghRepoInput.value = state.config.githubRepo;
   updateRepoBadge();
+  applyAdminUi();
   renderChecklist();
   renderOffers();
   attachEvents();
+}
+
+function applyAdminUi() {
+  els.adminBadge.textContent = state.isAdmin ? "Owner Unlocked" : "Visitor Mode";
+  els.adminBadge.classList.toggle("unlocked", state.isAdmin);
+  els.adminLoginBox.classList.toggle("hidden", state.isAdmin);
+  els.adminPanel.classList.toggle("hidden", !state.isAdmin);
+  els.clearBoardBtn.classList.toggle("hidden", !state.isAdmin);
+
+  if (state.isAdmin) {
+    els.adminDesc.innerHTML = `You are signed in as owner. Linked repo: <strong>${state.config.githubOwner}/${state.config.githubRepo}</strong>.`;
+  } else {
+    els.adminDesc.innerHTML = `Repository link is locked to <strong>${state.config.githubOwner}/${state.config.githubRepo}</strong>. Sign in with your owner passcode to change the repo or clear board items.`;
+  }
 }
 
 function updateRepoBadge() {
@@ -206,13 +247,51 @@ function renderOffers() {
   });
 }
 
+function buildIssueUrl(trade) {
+  const { githubOwner, githubRepo } = state.config;
+  const title = encodeURIComponent(`[Trade Offer] ${trade.quantity}x ${trade.questItem} — from ${trade.handle}`);
+  const body = encodeURIComponent(formatTradeMarkdown(trade));
+  return `https://github.com/${encodeURIComponent(githubOwner)}/${encodeURIComponent(githubRepo)}/issues/new?title=${title}&body=${body}`;
+}
+
 function attachEvents() {
+  els.unlockAdminBtn.addEventListener("click", () => {
+    const entered = els.adminPassInput.value;
+    if (entered === OWNER_PASSCODE) {
+      state.isAdmin = true;
+      sessionStorage.setItem(STORAGE_KEYS.adminUnlocked, "true");
+      els.adminPassInput.value = "";
+      applyAdminUi();
+      els.statusMessage.textContent = "Owner controls unlocked.";
+      els.previewBox.classList.remove("hidden");
+    } else {
+      els.statusMessage.textContent = "Incorrect passcode.";
+      els.previewBox.classList.remove("hidden");
+    }
+  });
+
+  els.lockAdminBtn.addEventListener("click", () => {
+    state.isAdmin = false;
+    sessionStorage.removeItem(STORAGE_KEYS.adminUnlocked);
+    applyAdminUi();
+    els.statusMessage.textContent = "Owner controls locked.";
+    els.previewBox.classList.remove("hidden");
+  });
+
   els.saveGhBtn.addEventListener("click", () => {
-    state.config.githubOwner = els.ghOwnerInput.value.trim();
-    state.config.githubRepo = els.ghRepoInput.value.trim();
+    if (!state.isAdmin) {
+      els.statusMessage.textContent = "Unlock Owner Controls first to change the repository link.";
+      els.previewBox.classList.remove("hidden");
+      return;
+    }
+    const nextOwner = els.ghOwnerInput.value.trim() || DEFAULT_CONFIG.githubOwner;
+    const nextRepo = els.ghRepoInput.value.trim() || DEFAULT_CONFIG.githubRepo;
+    state.config.githubOwner = nextOwner;
+    state.config.githubRepo = nextRepo;
     localStorage.setItem(STORAGE_KEYS.ghConfig, JSON.stringify(state.config));
     updateRepoBadge();
-    els.statusMessage.textContent = "GitHub settings saved.";
+    applyAdminUi();
+    els.statusMessage.textContent = `Repository updated to ${nextOwner}/${nextRepo}.`;
     els.previewBox.classList.remove("hidden");
   });
 
@@ -250,15 +329,25 @@ function attachEvents() {
     const { githubOwner, githubRepo } = state.config;
     if (!githubOwner || !githubRepo) {
       els.previewBox.classList.remove("hidden");
-      els.statusMessage.textContent = "Enter your GitHub Username and Repo Name on the right first.";
+      els.statusMessage.textContent = "Repository not configured yet.";
       return;
     }
 
     const trade = getFormTradeData();
-    const title = encodeURIComponent(`[Trade Offer] ${trade.quantity}x ${trade.questItem} — from ${trade.handle}`);
-    const body = encodeURIComponent(formatTradeMarkdown(trade));
-    const url = `https://github.com/${encodeURIComponent(githubOwner)}/${encodeURIComponent(githubRepo)}/issues/new?title=${title}&body=${body}`;
-    window.open(url, "_blank", "noopener,noreferrer");
+    const issueUrl = buildIssueUrl(trade);
+    const md = formatTradeMarkdown(trade);
+    els.markdownOutput.textContent = `${md}
+
+Direct Issue Link:
+${issueUrl}`;
+    els.previewBox.classList.remove("hidden");
+
+    const opened = window.open(issueUrl, "_blank", "noopener,noreferrer");
+    if (!opened) {
+      els.statusMessage.textContent = "Popup blocked—use the Direct Issue Link in the box below or copy Markdown.";
+    } else {
+      els.statusMessage.textContent = `Opened GitHub Issue form for ${githubOwner}/${githubRepo}.`;
+    }
   });
 
   els.exportJsonBtn.addEventListener("click", () => {
@@ -272,9 +361,16 @@ function attachEvents() {
   });
 
   els.clearBoardBtn.addEventListener("click", () => {
+    if (!state.isAdmin) {
+      els.statusMessage.textContent = "Only the owner can clear the board.";
+      els.previewBox.classList.remove("hidden");
+      return;
+    }
     state.offers = [];
     saveOffers();
     renderOffers();
+    els.statusMessage.textContent = "Board cleared.";
+    els.previewBox.classList.remove("hidden");
   });
 }
 

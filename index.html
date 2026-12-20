@@ -14,7 +14,7 @@
         <h1>Quest Item Request &amp; Offer Board</h1>
         <p class="subtitle">Ask for the quest fish or items you need and let traders post what they&rsquo;re offering in return.</p>
       </div>
-      <div class="repo-badge" id="repoBadge">GitHub Repo: Not configured yet</div>
+      <div class="repo-badge" id="repoBadge">GitHub Repo: nobu-q7e/fisch-quest-supply</div>
     </header>
 
     <section class="card notice">
@@ -74,17 +74,37 @@
 
       <aside class="sidebar">
         <section class="card">
-          <h2>GitHub Settings</h2>
-          <p class="muted">Set your GitHub username and repository name so the <strong>Open GitHub Issue</strong> button sends trade offers straight to your repo.</p>
-          <div class="field">
-            <label for="ghOwnerInput">GitHub Username / Org</label>
-            <input type="text" id="ghOwnerInput" placeholder="your-username" />
+          <div class="admin-header">
+            <h2>Owner / Admin Controls</h2>
+            <span id="adminBadge" class="status-pill">Visitor Mode</span>
           </div>
-          <div class="field">
-            <label for="ghRepoInput">Repository Name</label>
-            <input type="text" id="ghRepoInput" placeholder="fisch-trade-board" />
+          <p class="muted" id="adminDesc">
+            Repository link is locked to <strong>nobu-q7e/fisch-quest-supply</strong>. Sign in with your owner passcode to change the repo or clear board items.
+          </p>
+
+          <div id="adminLoginBox" class="admin-box">
+            <div class="field">
+              <label for="adminPassInput">Owner Passcode</label>
+              <input type="password" id="adminPassInput" placeholder="Enter passcode (default: fisch-owner)" />
+            </div>
+            <button type="button" id="unlockAdminBtn" class="btn secondary full-width">Unlock Owner Controls</button>
+            <p class="hint-text">Tip: Change your passcode in <code>app.js</code> under <code>OWNER_PASSCODE</code> before publishing.</p>
           </div>
-          <button type="button" id="saveGhBtn" class="btn secondary full-width">Save GitHub Settings</button>
+
+          <div id="adminPanel" class="admin-box hidden">
+            <div class="field">
+              <label for="ghOwnerInput">GitHub Username / Org</label>
+              <input type="text" id="ghOwnerInput" placeholder="nobu-q7e" />
+            </div>
+            <div class="field">
+              <label for="ghRepoInput">Repository Name</label>
+              <input type="text" id="ghRepoInput" placeholder="fisch-quest-supply" />
+            </div>
+            <div class="actions">
+              <button type="button" id="saveGhBtn" class="btn secondary">Save Repo Link</button>
+              <button type="button" id="lockAdminBtn" class="btn ghost">Lock</button>
+            </div>
+          </div>
         </section>
 
         <section class="card">
@@ -102,7 +122,7 @@
         </div>
         <div class="board-actions">
           <button type="button" id="exportJsonBtn" class="btn secondary">Export JSON</button>
-          <button type="button" id="clearBoardBtn" class="btn ghost">Clear Board</button>
+          <button type="button" id="clearBoardBtn" class="btn ghost hidden">Clear Board (Owner)</button>
         </div>
       </div>
       <div id="offersList" class="offers-list"></div>
