@@ -1,0 +1,55 @@
+{
+  "config": {
+    "githubOwner": "YOUR_GITHUB_USERNAME",
+    "githubRepo": "YOUR_REPO_NAME",
+    "traderName": "Fisch Trader",
+    "tradeNotes": "Always double-check trade windows in-game and never share personal info (like real names, emails, or addresses)."
+  },
+  "questItems": [
+    {
+      "name": "Megalodon",
+      "category": "Boss / Event Fish",
+      "notes": "High-demand quest/trophy fish"
+    },
+    {
+      "name": "Whale Shark",
+      "category": "Event / Rare Fish",
+      "notes": "Often needed for quests & bestiary"
+    },
+    {
+      "name": "Great White Shark",
+      "category": "Event / Rare Fish",
+      "notes": "Popular quest & collection fish"
+    },
+    {
+      "name": "Ancient Megalodon",
+      "category": "Boss / Event Fish",
+      "notes": "Rare boss catch"
+    },
+    {
+      "name": "Phantom Megalodon",
+      "category": "Boss / Event Fish",
+      "notes": "High-tier trade item"
+    },
+    {
+      "name": "Colossal Squid",
+      "category": "Abyss / Rare Fish",
+      "notes": "Heavy rare catch"
+    },
+    {
+      "name": "Enraged Scylla",
+      "category": "Boss / Event Fish",
+      "notes": "High-value quest/event fish"
+    },
+    {
+      "name": "Enchant Relic",
+      "category": "Quest / Progression Item",
+      "notes": "Useful for rod enchants & quests"
+    },
+    {
+      "name": "Exalted Relic",
+      "category": "Quest / Progression Item",
+      "notes": "High-tier progression item"
+    }
+  ]
+}

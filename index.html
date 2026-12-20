@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fisch Quest &amp; Trade Offer Board</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="container">
+    <header class="header">
+      <div>
+        <p class="eyebrow">Fisch Trading Hub</p>
+        <h1>Quest Item Request &amp; Offer Board</h1>
+        <p class="subtitle">Ask for the quest fish or items you need and let traders post what they&rsquo;re offering in return.</p>
+      </div>
+      <div class="repo-badge" id="repoBadge">GitHub Repo: Not configured yet</div>
+    </header>
+
+    <section class="card notice">
+      <strong>Safety Tip:</strong> Use only your in-game username or Discord handle&mdash;never share personal information like your real name, email, phone number, or location.
+    </section>
+
+    <main class="grid">
+      <section class="card">
+        <h2>Submit a Trade Request &amp; Offer</h2>
+        <form id="tradeForm" class="form">
+          <div class="field">
+            <label for="clientHandle">Your In-Game Username or Handle *</label>
+            <input type="text" id="clientHandle" name="clientHandle" placeholder="e.g., AnglerPro_01" required />
+          </div>
+
+          <div class="field">
+            <label for="questItemInput">Quest Fish / Item Needed *</label>
+            <input type="text" id="questItemInput" name="questItemInput" placeholder="Type any fish, relic, or quest item you need" required />
+          </div>
+
+          <div class="field-row">
+            <div class="field">
+              <label for="quantityInput">Quantity Needed</label>
+              <input type="number" id="quantityInput" name="quantityInput" min="1" value="1" />
+            </div>
+            <div class="field">
+              <label for="mutationInput">Preferred Mutation / Trait (Optional)</label>
+              <input type="text" id="mutationInput" name="mutationInput" placeholder="e.g., Abyssal, Hexed, Any" />
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="offerInput">What Are You Offering? (Admin, Fish, Items, etc.) *</label>
+            <textarea id="offerInput" name="offerInput" rows="3" placeholder="List what you're offering (e.g., admin fish/items, rare mutations, relics, or other tradeables)..." required></textarea>
+          </div>
+
+          <div class="field">
+            <label for="notesInput">Extra Trade Notes (Optional)</label>
+            <input type="text" id="notesInput" name="notesInput" placeholder="Timezone, server availability, or bundle details" />
+          </div>
+
+          <div class="actions">
+            <button type="submit" class="btn primary">Add to Board &amp; Build Trade Post</button>
+            <button type="button" id="githubIssueBtn" class="btn secondary">Open GitHub Issue</button>
+            <button type="button" id="copyMarkdownBtn" class="btn ghost">Copy Markdown</button>
+          </div>
+        </form>
+
+        <div id="previewBox" class="preview-box hidden">
+          <div class="preview-header">
+            <h3>Formatted Trade Summary</h3>
+            <span id="statusMessage" class="status-text"></span>
+          </div>
+          <pre id="markdownOutput"></pre>
+        </div>
+      </section>
+
+      <aside class="sidebar">
+        <section class="card">
+          <h2>GitHub Settings</h2>
+          <p class="muted">Set your GitHub username and repository name so the <strong>Open GitHub Issue</strong> button sends trade offers straight to your repo.</p>
+          <div class="field">
+            <label for="ghOwnerInput">GitHub Username / Org</label>
+            <input type="text" id="ghOwnerInput" placeholder="your-username" />
+          </div>
+          <div class="field">
+            <label for="ghRepoInput">Repository Name</label>
+            <input type="text" id="ghRepoInput" placeholder="fisch-trade-board" />
+          </div>
+          <button type="button" id="saveGhBtn" class="btn secondary full-width">Save GitHub Settings</button>
+        </section>
+
+        <section class="card">
+          <h2>Quick Quest Checklist</h2>
+          <ul id="checklist" class="checklist"></ul>
+        </section>
+      </aside>
+    </main>
+
+    <section class="card board-section">
+      <div class="board-header">
+        <div>
+          <h2>Active Trade Offers</h2>
+          <p class="muted">Saved locally in this browser session. You can export all offers as JSON anytime.</p>
+        </div>
+        <div class="board-actions">
+          <button type="button" id="exportJsonBtn" class="btn secondary">Export JSON</button>
+          <button type="button" id="clearBoardBtn" class="btn ghost">Clear Board</button>
+        </div>
+      </div>
+      <div id="offersList" class="offers-list"></div>
+    </section>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
